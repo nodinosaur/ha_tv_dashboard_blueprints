@@ -4,9 +4,10 @@ blueprint:
     Stream a camera to Android TV using a HA TV Dashboard notification.
     Requires HA TV Dashboard 2026.2.1 (139) or newer.
     Sound and "Press OK to open" need 2026.12.0 (156) or newer.
+    Home Assistant cameras play over WebRTC, when the camera offers it, from 2026.12.1 (158).
     https://play.google.com/store/apps/details?id=io.homeassistant.companion.androidtv
     Wiki: https://github.com/nodinosaur/ha_tv_dashboard_wiki/wiki/Mobile-Push-notifcation-camera-snapshot-example-automation
-    Blueprint version 1.2.0
+    Blueprint version 1.3.0
   domain: script
   author: nodinosaur / George
   source_url: https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/stream_camera_to_tv.yaml
@@ -46,7 +47,8 @@ blueprint:
           name: Stream Format
           description: |
             Where the TV gets the video from.
-            - HLS: Home Assistant's own stream of the camera (needs the Stream integration).
+            - Home Assistant camera: Home Assistant's own stream of the camera. From 2026.12.1 it plays
+              over WebRTC when the camera offers it, otherwise HLS (HLS needs the Stream integration).
             - RTSP: straight from the camera, with the address below.
             - WebRTC: a go2rtc page, with the address below.
             - Other address: an HLS playlist (.m3u8), an MP4 or a DASH (.mpd) address below.
@@ -54,7 +56,7 @@ blueprint:
           selector:
             select:
               options:
-                - label: "HLS - Built into HA for some cameras"
+                - label: "Home Assistant camera - WebRTC when the camera offers it, otherwise HLS"
                   value: "hls"
                 - label: "RTSP - Enter URL below"
                   value: "rtsp"
@@ -66,7 +68,7 @@ blueprint:
         camera_feed:
           name: Video source URL
           description: |
-            Needed for every Stream Format except HLS. For example:
+            Needed for every Stream Format except Home Assistant camera. For example:
             - rtsp://user:pass@host:554/path
             - http://<go2rtc:1984>/stream.html?src=driveway_cam&mode=webrtc
             - http://<go2rtc:1984>/api/stream.m3u8?src=driveway_cam
@@ -310,7 +312,7 @@ variables:
   tag: !input tag
 
 sequence:
-  # Validation: every format except HLS plays from an address
+  # Validation: every format except the Home Assistant camera (value hls) plays from an address
   - choose:
       - conditions:
           - condition: template
