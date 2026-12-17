@@ -1,0 +1,130 @@
+blueprint:
+  name: Image to TV
+  description: |
+    Show a picture on Android TV using a HA TV Dashboard notification:
+    a weather map, a chart, or a camera's picture right now.
+    Requires HA TV Dashboard 2026.12.0 (156) or newer.
+    https://play.google.com/store/apps/details?id=io.homeassistant.companion.androidtv
+    Wiki: https://github.com/nodinosaur/ha_tv_dashboard_wiki/wiki/Mobile-Push-notification-types#image
+    Blueprint version 1.0.0
+  domain: script
+  author: nodinosaur / George
+  source_url: https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/image_to_tv.yaml
+  homeassistant:
+    min_version: "2024.8.0"
+
+  input:
+    notify_service:
+      name: Notification Service
+      description: >
+        Enter the notify service (auto-complete works).
+        Example: notify.mobile_app_lounge_tv
+      default: notify.notify
+      selector:
+        text: {}
+
+    image_config:
+      name: Picture
+      icon: mdi:image-outline
+      collapsed: false
+      input:
+        image:
+          name: Picture URL
+          description: |
+            The picture's full address. For example:
+            - http://<your-home-assistant>:8123/local/weather/rain_radar.png
+              (a file in Home Assistant's config/www folder)
+            - http://<your-home-assistant>:8123/api/camera_proxy/camera.front_door
+              (a camera's picture right now; the app signs in for it, no token needed)
+          selector:
+            text: {}
+
+        tag:
+          name: Tag
+          description: |
+            Optional. Lets you close the picture early: send "clear_notification"
+            as the message with the same tag.
+          default: ""
+          selector:
+            text: {}
+
+    notification_prefs:
+      name: Frame preferences
+      icon: mdi:message-flash-outline
+      collapsed: true
+      input:
+        position:
+          name: Position
+          description: |
+            Where the picture appears on the screen.
+          default: bottom-left
+          selector:
+            select:
+              options:
+                - label: "Top left"
+                  value: "top-left"
+                - label: "Top right"
+                  value: "top-right"
+                - label: "Bottom left"
+                  value: "bottom-left"
+                - label: "Bottom right"
+                  value: "bottom-right"
+                - label: "Centre"
+                  value: "center"
+
+        duration:
+          name: Duration
+          description: |
+            How long the picture stays on screen.
+          default: 30
+          selector:
+            number:
+              min: 3
+              max: 300
+              unit_of_measurement: seconds
+
+        transparency:
+          name: Opacity
+          description: |
+            How solid the picture is.
+          default: "5"
+          selector:
+            select:
+              options:
+                - label: "100% (solid)"
+                  value: "5"
+                - label: "75%"
+                  value: "4"
+                - label: "50%"
+                  value: "3"
+                - label: "25%"
+                  value: "2"
+
+variables:
+  notify_service: !input notify_service
+  image: !input image
+  tag: !input tag
+  position: !input position
+  duration: !input duration
+  transparency: !input transparency
+
+sequence:
+  # Validation: the app loads the picture from a full address
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ not (image | string | trim).startswith('http') }}"
+        sequence:
+          - stop: "Please enter the picture's full address, starting with http:// or https://."
+
+  - action: !input notify_service
+    data:
+      message: ""
+      data:
+        notif_type: image
+        image: "{{ image | trim }}"
+        tag: "{{ tag if tag | trim else none }}"
+        config:
+          position: "{{ position }}"
+          duration: "{{ duration | int }}"
+          transparency: "{{ transparency | int }}"

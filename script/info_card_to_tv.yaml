@@ -1,0 +1,177 @@
+blueprint:
+  name: Info Card to TV
+  description: |
+    Show a title and a message on Android TV using a HA TV Dashboard notification:
+    info, status, warning or alert, each with its own colour bar.
+    Requires HA TV Dashboard 2026.12.0 (156) or newer.
+    https://play.google.com/store/apps/details?id=io.homeassistant.companion.androidtv
+    Wiki: https://github.com/nodinosaur/ha_tv_dashboard_wiki/wiki/Mobile-Push-notification-types#info-cards
+    Blueprint version 1.0.0
+  domain: script
+  author: nodinosaur / George
+  source_url: https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/info_card_to_tv.yaml
+  homeassistant:
+    min_version: "2024.8.0"
+
+  input:
+    notify_service:
+      name: Notification Service
+      description: >
+        Enter the notify service (auto-complete works).
+        Example: notify.mobile_app_lounge_tv
+      default: notify.notify
+      selector:
+        text: {}
+
+    card_config:
+      name: Card
+      icon: mdi:message-text-outline
+      collapsed: false
+      input:
+        notif_type:
+          name: Type
+          description: |
+            The colour of the bar down the card's left side shows how much it matters.
+          default: info
+          selector:
+            select:
+              options:
+                - label: "Info (blue): something to know"
+                  value: "info"
+                - label: "Status (teal): how something is going"
+                  value: "status"
+                - label: "Warning (amber): something to look at soon"
+                  value: "warning"
+                - label: "Alert (red): something to act on now"
+                  value: "alert"
+
+        title:
+          name: Title
+          default: ""
+          selector:
+            text: {}
+
+        message:
+          name: Message
+          description: |
+            Emojis work, and templates fill in live values,
+            for example {{ states('sensor.home_battery_level') }}%.
+          default: ""
+          selector:
+            text:
+              multiline: true
+
+        icon:
+          name: Icon URL
+          description: |
+            Optional. A small picture on the card, as a full address:
+            http://<your-home-assistant>:8123/local/tv/washing_machine_160px.png
+            Icons to download: https://github.com/nodinosaur/ha_tv_dashboard_wiki/wiki/Graphical-assets
+          default: ""
+          selector:
+            text: {}
+
+        tag:
+          name: Tag
+          description: |
+            Optional. Lets you close the card early: send "clear_notification"
+            as the message with the same tag, for example when the door is closed.
+          default: ""
+          selector:
+            text: {}
+
+    notification_prefs:
+      name: Frame preferences
+      icon: mdi:message-flash-outline
+      collapsed: true
+      input:
+        position:
+          name: Position
+          description: |
+            Where the card appears on the screen.
+          default: bottom-right
+          selector:
+            select:
+              options:
+                - label: "Top left"
+                  value: "top-left"
+                - label: "Top right"
+                  value: "top-right"
+                - label: "Bottom left"
+                  value: "bottom-left"
+                - label: "Bottom right"
+                  value: "bottom-right"
+                - label: "Centre"
+                  value: "center"
+
+        duration:
+          name: Duration
+          description: |
+            How long the card stays on screen.
+          default: 30
+          selector:
+            number:
+              min: 3
+              max: 300
+              unit_of_measurement: seconds
+
+        fontsize:
+          name: Font Size
+          default: medium
+          selector:
+            select:
+              options:
+                - label: "Small"
+                  value: "small"
+                - label: "Medium"
+                  value: "medium"
+                - label: "Large"
+                  value: "large"
+                - label: "Max"
+                  value: "max"
+
+        card_color:
+          name: Card colour
+          description: |
+            Optional. A name (grey, black, indigo, green, red, cyan, teal, amber, pink)
+            or "#RRGGBB". Leave empty for the dark card. The text turns black on a light card.
+          default: ""
+          selector:
+            text: {}
+
+        bar_color:
+          name: Bar colour
+          description: |
+            Optional, as Card colour. Leave empty for the Type's own colour.
+          default: ""
+          selector:
+            text: {}
+
+variables:
+  notify_service: !input notify_service
+  notif_type: !input notif_type
+  title: !input title
+  message: !input message
+  icon: !input icon
+  tag: !input tag
+  position: !input position
+  duration: !input duration
+  fontsize: !input fontsize
+  card_color: !input card_color
+  bar_color: !input bar_color
+
+sequence:
+  - action: !input notify_service
+    data:
+      title: "{{ title }}"
+      message: "{{ message }}"
+      data:
+        notif_type: "{{ notif_type }}"
+        icon: "{{ icon if icon | trim else none }}"
+        tag: "{{ tag if tag | trim else none }}"
+        config:
+          position: "{{ position }}"
+          duration: "{{ duration | int }}"
+          fontsize: "{{ fontsize }}"
+          color: "{{ card_color | trim if card_color | trim else none }}"
+          priority_color: "{{ bar_color | trim if bar_color | trim else none }}"
