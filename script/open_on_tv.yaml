@@ -1,0 +1,156 @@
+blueprint:
+  name: Open HA TV Dashboard on TV
+  description: |
+    Turn the TV on and open HA TV Dashboard on the screen you choose: a dashboard,
+    the Cameras tab, one camera, the notification history or the Home Control panel.
+    Uses the Android TV Remote integration and a hatvdash:// link.
+    Run it from an automation, for example every morning at 7:00.
+    Requires HA TV Dashboard 2026.12.0 (156) or newer. "Full screen" needs 2026.12.1 (158).
+    https://play.google.com/store/apps/details?id=io.homeassistant.companion.androidtv
+    Wiki: https://github.com/nodinosaur/ha_tv_dashboard_wiki/wiki/Open-the-app-from-Home-Assistant
+    Blueprint version 1.0.0
+  domain: script
+  author: nodinosaur / George
+  source_url: https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/open_on_tv.yaml
+  homeassistant:
+    min_version: "2024.8.0"
+
+  input:
+    remote_entity:
+      name: TV remote
+      description: |
+        The TV's remote entity from the Android TV Remote integration,
+        for example remote.living_room_tv.
+      selector:
+        entity:
+          filter:
+            - integration: androidtv_remote
+              domain: remote
+
+    screen_config:
+      name: Screen
+      icon: mdi:television-guide
+      collapsed: false
+      input:
+        screen:
+          name: Open
+          default: dashboard
+          selector:
+            select:
+              options:
+                - label: "A dashboard"
+                  value: "dashboard"
+                - label: "The Cameras tab"
+                  value: "cameras"
+                - label: "One camera, full screen"
+                  value: "camera"
+                - label: "The notification history"
+                  value: "notifications"
+                - label: "The Home Control panel, over whatever is playing"
+                  value: "homecontrol"
+                - label: "The app, as the launcher opens it"
+                  value: "open"
+
+        dashboard_path:
+          name: Dashboard path
+          description: |
+            Only for "A dashboard". The part of the dashboard's address after the port:
+            for http://homeassistant.local:8123/tv-dashboard/home, enter tv-dashboard/home.
+            Leave empty for the dashboard chosen in the app's Settings → Dashboard.
+          default: ""
+          selector:
+            text: {}
+
+        full_screen:
+          name: Full screen
+          description: |
+            Only for "A dashboard". Hides the app's top bar; Back shows it again.
+            Needs HA TV Dashboard 2026.12.1 (158) or newer. Older versions ignore it.
+          default: false
+          selector:
+            boolean: {}
+
+        camera_entity:
+          name: Camera
+          description: |
+            Only for "One camera, full screen".
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: camera
+
+    power_config:
+      name: Turning the TV on
+      icon: mdi:power
+      collapsed: true
+      input:
+        turn_on_tv:
+          name: Turn the TV on first
+          description: |
+            When the TV is off, turn it on and wait before opening the app.
+            A TV that is already on is left as it is.
+          default: true
+          selector:
+            boolean: {}
+
+        wake_delay:
+          name: Wait after turning on
+          description: |
+            How long the TV needs to wake before it can open an app.
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 30
+              unit_of_measurement: seconds
+
+variables:
+  remote_entity: !input remote_entity
+  screen: !input screen
+  dashboard_path: !input dashboard_path
+  full_screen: !input full_screen
+  camera_entity: !input camera_entity
+  turn_on_tv: !input turn_on_tv
+  wake_delay: !input wake_delay
+  # tv-dashboard/home from "/tv-dashboard/home/", "tv-dashboard/home?kiosk" and the like
+  clean_path: "{{ (dashboard_path | string).split('?')[0] | trim | trim('/') }}"
+  link: >-
+    {% if screen == 'dashboard' %}
+      hatvdash://dashboard{{ '/' ~ clean_path if clean_path else '' }}{{ '?full_screen=1' if full_screen else '' }}
+    {% elif screen == 'cameras' %}
+      hatvdash://cameras
+    {% elif screen == 'camera' %}
+      hatvdash://cameras/{{ camera_entity }}
+    {% elif screen == 'notifications' %}
+      hatvdash://notifications
+    {% elif screen == 'homecontrol' %}
+      hatvdash://homecontrol
+    {% else %}
+      hatvdash://open
+    {% endif %}
+
+sequence:
+  # Validation: "One camera" needs a camera
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ screen == 'camera' and not (camera_entity | string | trim) }}"
+        sequence:
+          - stop: "Please choose a Camera for \"One camera, full screen\"."
+
+  - if:
+      - condition: template
+        value_template: "{{ turn_on_tv and is_state(remote_entity, 'off') }}"
+    then:
+      - action: remote.turn_on
+        target:
+          entity_id: "{{ remote_entity }}"
+      - delay:
+          seconds: "{{ wake_delay | int }}"
+
+  - action: remote.turn_on
+    target:
+      entity_id: "{{ remote_entity }}"
+    data:
+      activity: "{{ link | trim }}"

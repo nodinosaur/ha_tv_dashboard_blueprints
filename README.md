@@ -32,6 +32,9 @@ Pick a Blueprint and press the button to add to Home Assistant, or paste the raw
 
 | Blueprint | Description | Import |
 |-----------|-------------|--------|
+| 📺 **Open HA TV Dashboard on TV** | Turn the TV on and open a dashboard, the cameras or one camera ¹ | [![Import][badge]][import-open] |
+| 💬 **Info Card to TV** | Show an info, status, warning or alert card ¹ | [![Import][badge]][import-info] |
+| 🖼️ **Image to TV** | Show a picture: a map, a chart, a camera snapshot ¹ | [![Import][badge]][import-image] |
 | 📹 **Stream Camera to TV** | Display camera feeds on your TV | [![Import][badge]][import-stream-camera] |
 | 🚇 **Transit Status to TV** | Show transit line status updates | [![Import][badge]][import-transit] |
 | 🌤️ **Weather to TV** | Display current weather conditions | [![Import][badge]][import-weather] |
@@ -39,7 +42,12 @@ Pick a Blueprint and press the button to add to Home Assistant, or paste the raw
 | 📅 **Calendar Events to TV** | Display today's calendar events | [![Import][badge]][import-calendar] |
 | 🔌 **Connection Status to TV** | Verify websocket connection | [![Import][badge]][import-connection] |
 
+¹ Needs HA TV Dashboard 2026.12.0 (156) or newer.
+
 [badge]: https://my.home-assistant.io/badges/blueprint_import.svg
+[import-open]: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnodinosaur%2Fha_tv_dashboard_blueprints%2Fblob%2Fmain%2Fscript%2Fopen_on_tv.yaml
+[import-info]: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnodinosaur%2Fha_tv_dashboard_blueprints%2Fblob%2Fmain%2Fscript%2Finfo_card_to_tv.yaml
+[import-image]: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnodinosaur%2Fha_tv_dashboard_blueprints%2Fblob%2Fmain%2Fscript%2Fimage_to_tv.yaml
 [import-stream-camera]: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnodinosaur%2Fha_tv_dashboard_blueprints%2Fblob%2Fmain%2Fscript%2Fstream_camera_to_tv.yaml
 [import-transit]: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnodinosaur%2Fha_tv_dashboard_blueprints%2Fblob%2Fmain%2Fscript%2Ftransit_to_tv.yaml
 [import-weather]: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnodinosaur%2Fha_tv_dashboard_blueprints%2Fblob%2Fmain%2Fscript%2Fweather_to_tv.yaml
@@ -66,6 +74,9 @@ Pick a Blueprint and press the button to add to Home Assistant, or paste the raw
 
 ### Script Blueprints
 ```
+https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/open_on_tv.yaml
+https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/info_card_to_tv.yaml
+https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/image_to_tv.yaml
 https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/stream_camera_to_tv.yaml
 https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/transit_to_tv.yaml
 https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/script/weather_to_tv.yaml
@@ -80,13 +91,6 @@ https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/automation/st
 ```
 
 </details>
-
----
-
-## 🔮 Coming Soon
-
-- 🖼️ Image notifications
-- ⚠️ Warning notifications
 
 ---
 
@@ -108,7 +112,9 @@ https://github.com/nodinosaur/ha_tv_dashboard_blueprints/blob/main/automation/st
   <img src="https://img.shields.io/badge/Google_Play-HA_TV_Dashboard-green?style=for-the-badge&logo=google-play" alt="Get it on Google Play">
 </a>
 
-Requires **HA TV Dashboard 2026.2.1 (139)** or newer
+Requires **HA TV Dashboard 2026.2.1 (139)** or newer. Open on TV, Info Card and Image need **2026.12.0 (156)** or newer.
+
+Open on TV also needs the [Android TV Remote](https://www.home-assistant.io/integrations/androidtv_remote/) integration.
 
 ---
 
